@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#7c3aed"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="kemusicya">
+<title>kemusicya · Busca y escucha música gratis</title>
+<meta name="description" content="Busca cualquier canción y escúchala completa. Adelanta, retrocede y pasa de canción.">
+<style>
+:root{--bg:#f6f5fb;--panel:#fff;--text:#16151d;--mut:#6b6a78;--acc:#7c3aed;--line:#e3e1ee;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0d14;--panel:#181723;--text:#f1f0f8;--mut:#9b9aae;--acc:#a78bfa;--line:#2a2938;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:300px}
+header{position:sticky;top:0;background:var(--bg);padding:14px 16px 12px;z-index:5;border-bottom:1px solid var(--line)}
+.sb{max-width:760px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{margin:0;font-size:24px}h1 span{color:var(--acc)}
+#cfg,#acc{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+.qw{position:relative}
+#q{width:100%;padding:15px 62px 15px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:17px;outline:none}
+#q:focus{border-color:var(--acc)}
+#go{position:absolute;right:6px;top:6px;width:46px;height:46px;border:0;border-radius:50%;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center}
+#go svg{width:22px;height:22px}
+#sug{position:absolute;left:0;right:0;top:58px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:none;box-shadow:0 8px 24px #0003;z-index:9}
+#sug div{padding:13px 20px;cursor:pointer;font-size:16px}#sug div:hover{background:var(--line)}
+main{max-width:760px;margin:0 auto;padding:12px 16px}
+.info{color:var(--mut);font-size:14px;margin:4px 0 8px}.info a{color:var(--acc)}
+.row{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;cursor:pointer}
+.row:hover{background:var(--panel)}.row.cur{background:var(--panel);outline:1px solid var(--acc)}
+.row img{width:64px;height:64px;border-radius:8px;flex:none;background:var(--line);object-fit:cover}
+.t{flex:1;min-width:0}.t b,.t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t small{color:var(--mut);font-size:13px}
+.yt{color:var(--mut);font-size:12px;text-decoration:none;border:1px solid var(--line);padding:5px 9px;border-radius:999px;flex:none}
+.empty{text-align:center;color:var(--mut);padding:50px 0;font-size:40px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));z-index:6}
+.in{max-width:760px;margin:0 auto}
+.now{display:flex;gap:12px;align-items:center;margin-bottom:6px;font-size:15px;min-height:52px}
+.now img{width:52px;height:52px;border-radius:8px;background:var(--line);object-fit:cover}.now div{min-width:0}.now small{color:var(--mut)}
+.now b,.now small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+input[type=range]{flex:1;accent-color:var(--acc);height:32px;margin:0}
+.ctl{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0}
+.ctl button{border:0;background:var(--bg);color:var(--text);font-size:22px;min-width:64px;height:64px;border-radius:50%;cursor:pointer}
+.ctl button:active{background:var(--line)}
+.ctl .sk{font-size:16px;font-weight:700}
+.ctl .play{background:var(--acc);color:#fff;width:80px;height:80px;font-size:32px}
+.vol{display:flex;align-items:center;gap:8px;justify-content:center;font-size:15px;color:var(--mut)}.vol input{flex:none;width:55%;max-width:200px}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{flex:1;padding:12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px;cursor:pointer}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#pan{position:fixed;inset:0;background:#000a;z-index:20;display:none;padding:16px;overflow:auto}
+#pan .box{margin:auto;background:var(--panel);border-radius:18px;padding:22px;max-width:460px;width:100%;font-size:15px;line-height:1.4}
+#pan label{display:block;margin:12px 0 4px;font-weight:600}
+#pan input[type=text]{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
+#pan input[type=file]{width:100%;font-size:14px}
+#cvz{border:2px dashed var(--line);border-radius:12px;padding:10px;transition:.15s}
+#cvz.dz{border-color:var(--acc);background:var(--bg)}
+.shf{border:0;background:var(--bg);color:var(--text);width:46px;height:46px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0}
+.shf svg{width:22px;height:22px}
+.shf.on{background:var(--acc);color:#fff}
+#pan .cv{display:flex;gap:12px;align-items:center}#pan .cv img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none}
+#pan button{padding:13px 22px;border-radius:999px;border:0;cursor:pointer;font-size:16px;margin:14px 8px 0 0}
+.pri{background:var(--acc);color:#fff}.sec{background:var(--line);color:var(--text)}
+#fErr{color:#d33;font-size:14px;margin-top:8px}.mut{color:var(--mut);font-size:13px;margin:12px 0 0}
+.del{cursor:pointer;background:none;color:var(--text)}
+.tab{font-size:14px}
+#pan2{position:fixed;inset:0;background:#000a;z-index:20;display:none;padding:16px;overflow:auto}
+#pan2 .box{margin:auto;background:var(--panel);border-radius:18px;padding:22px;max-width:460px;width:100%;font-size:15px;line-height:1.4}
+#pan2 label.l,#pan2 label[for]{display:block;margin:12px 0 4px;font-weight:600}
+#pan2 input[type=text]{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
+#pan2 button{padding:13px 20px;border-radius:999px;border:0;cursor:pointer;font-size:15px;margin:14px 8px 0 0}
+.chk{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-weight:400}
+#shL{max-height:220px;overflow:auto}
+.top{flex-wrap:wrap;gap:8px}
+.top{flex-wrap:wrap;gap:8px}
+#pan3{position:fixed;inset:0;background:#000a;z-index:20;display:none;padding:16px;overflow:auto}
+#pan3 .box{margin:auto;background:var(--panel);border-radius:18px;padding:22px;max-width:420px;width:100%;font-size:15px;line-height:1.4}
+#pan3 label{display:block;margin:12px 0 4px;font-weight:600}
+#pan3 input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px}
+#pan3 button{padding:13px 22px;border-radius:999px;border:0;cursor:pointer;font-size:16px;margin:14px 8px 0 0}
+#pan3 button:disabled{opacity:.6}#pan3 a{color:var(--acc)}
+
+.ic{width:22px;height:22px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic [fill=currentColor]{fill:currentColor}
+.ctl svg.ic{width:26px;height:26px}.ctl .play svg.ic{width:34px;height:34px}
+.tab svg.ic,#acc svg.ic,#cfg svg.ic,.yt svg.ic{width:18px;height:18px;margin-right:6px}
+#acc,#cfg{display:inline-flex;align-items:center}
+.vol svg.ic{width:22px;height:22px}
+.del svg.ic{width:20px;height:20px}
+.dl{cursor:pointer;background:none;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 9px;display:inline-flex;align-items:center;flex:none}
+.dl svg.ic{width:18px;height:18px}
+.pw{position:relative}
+#pan3 .pw input{padding-right:50px}
+#pan3 .pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;padding:0;width:40px;height:40px;border-radius:50%;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+#pan3 .pw .eye:active{background:var(--line)}
+#pan3 .pw .eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header><div class="sb">
+  <div class="top"><h1>kemusic<span>ya</span> ♪</h1><div style="display:flex;gap:8px"><button id="acc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> Cuenta</button><button id="cfg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg> Subir MP3</button></div></div>
+  <div class="qw">
+    <input id="q" type="search" placeholder="Busca cualquier canción, artista o álbum…" autocomplete="off" autofocus>
+    <button id="go" title="Buscar" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    <div id="sug"></div>
+  </div>
+  <div class="tabs"><button class="tab on" id="tWeb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg> Buscar</button><button class="tab" id="tLib"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Mi biblioteca</button><button class="tab" id="tSh"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6.5 6.5 0 0 1 3.5 6"/></svg> Compartidas</button></div>
+</div></header>
+<main>
+    <div id="bar2" style="display:none;gap:8px;margin:0 0 10px"><button class="tab" id="bShare"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/></svg> Compartir mi carpeta</button><button class="tab" id="bImp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> Importar carpeta</button></div><input type="file" id="fImp" style="display:none">
+  <div class="info" id="info"></div>
+  <div id="list"></div>
+</main>
+<footer><div class="in">
+  <div class="now" id="now"><span style="color:var(--mut)">Nada reproduciéndose</span></div>
+  <div class="bar"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="tot">0:00</span></div>
+  <div class="ctl">
+    <button id="prev" title="Anterior" aria-label="Anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M18 5l-9 7 9 7z" fill="currentColor"/></svg></button>
+    <button id="back" class="sk" title="Retroceder 10 s" aria-label="Retroceder 10 segundos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4.5H8"/><text x="12.5" y="15.2" font-size="7.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif" font-weight="700">10</text></svg></button>
+    <button id="pp" class="play" title="Reproducir / pausar" aria-label="Reproducir o pausar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></button>
+    <button id="fwd" class="sk" title="Adelantar 10 segundos" aria-label="Adelantar 10 segundos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 4v4.5H16"/><text x="11.5" y="15.2" font-size="7.5" text-anchor="middle" fill="currentColor" stroke="none" font-family="system-ui,sans-serif" font-weight="700">10</text></svg></button>
+    <button id="next" title="Siguiente" aria-label="Siguiente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M6 5l9 7-9 7z" fill="currentColor"/></svg></button>
+    <button id="shf" class="shf" title="Reproducción aleatoria" aria-label="Reproducción aleatoria" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>
+  </div>
+  <div class="vol"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg> <input id="vol" type="range" min="0" max="100" value="80"></div>
+</div></footer>
+<div id="pan"><div class="box">
+  <b style="font-size:19px">Subir mi música</b>
+  <label for="fAu">Archivo MP3 *</label><input id="fAu" type="file" accept="audio/mpeg,audio/*,.mp3">
+  <div id="ed" style="display:none">
+    <label>✂ Recortar y editar</label>
+    <canvas id="wf" width="600" height="90" style="width:100%;height:90px;border-radius:10px;background:var(--bg)"></canvas>
+    <div class="mut" style="margin:6px 0 0">Inicio <b id="eSl">0:00.0</b> · Final <b id="eEl">0:00.0</b> · Dura <b id="eDl">0:00.0</b></div>
+    <label>Inicio</label><input id="eS" type="range" min="0" max="1" step="0.1" value="0" style="width:100%">
+    <label>Final</label><input id="eE" type="range" min="0" max="1" step="0.1" value="1" style="width:100%">
+    <label>Volumen: <span id="eGl">100</span>%</label><input id="eG" type="range" min="50" max="200" value="100" style="width:100%">
+    <div style="margin-top:8px;font-size:14px"><label style="display:inline;font-weight:400"><input type="checkbox" id="eFi"> Entrada suave</label> &nbsp; <label style="display:inline;font-weight:400"><input type="checkbox" id="eFo"> Salida suave</label></div>
+    <button class="sec" id="eP" type="button">▶ Probar</button>
+  </div>
+  <label for="fCv">Portada (imagen)</label>
+  <div class="cv" id="cvz"><img id="cvp" alt="" src=""><input id="fCv" type="file" accept="image/*"></div>
+  <p class="mut" style="margin:6px 0 0">Arrastra una foto aquí, cópiala y pégala con Ctrl+V (⌘V en Mac) o elígela con el botón.</p>
+  <label for="fT">Nombre de la canción *</label><input id="fT" type="text" placeholder="Ej. Mi canción">
+  <label for="fA">Nombre del artista *</label><input id="fA" type="text" placeholder="Ej. Mi artista">
+  <p class="mut" id="upNote"></p>
+  <div id="fErr"></div>
+  <button class="pri" id="fSave">Guardar</button><button class="sec" id="fX">Cancelar</button>
+</div></div>
+<div id="pan3"><div class="box">
+  <b id="aT" style="font-size:19px"></b>
+  <div id="aForm">
+    <div id="aEw"><label for="aE">Correo electrónico</label><input id="aE" type="email" autocomplete="email" inputmode="email" maxlength="254"></div>
+    <div id="aPw"><label for="aP">Contraseña</label><input id="aP" type="password" maxlength="128"></div>
+    <div id="aP2w"><label for="aP2">Repite la contraseña</label><input id="aP2" type="password" autocomplete="new-password" maxlength="128"></div>
+    <p class="mut" id="aHint">Mínimo 10 caracteres, con letras y números.</p>
+  </div>
+  <div id="aUser" style="display:none"></div>
+  <div id="aM" style="font-size:14px;margin-top:10px"></div>
+  <button class="pri" id="aGo"></button><button class="sec" id="aOut" style="display:none">Cerrar sesión</button><button class="sec" id="aX">Cerrar</button>
+  <p style="margin-top:14px;font-size:14px"><a href="#" id="aSw"></a> <span id="aDot">·</span> <a href="#" id="aFg">¿Olvidaste tu contraseña?</a></p>
+</div></div>
+<div id="pan2"><div class="box">
+  <b style="font-size:19px">Compartir mi carpeta</b>
+  <p class="mut" style="margin-top:8px">Crea un enlace (canciones guardadas en la nube ☁️) o un archivo .kemusicya (también incluye las de este navegador 💻). Quien lo reciba las escucha completas en «Compartidas».</p>
+  <label for="shN">Nombre de la carpeta</label><input id="shN" type="text">
+  <label>Canciones</label><div id="shL"></div>
+  <div id="shLkT" style="display:none"><label class="l">Mis enlaces</label><div id="shLk"></div></div>
+  <div id="shE" class="mut"></div>
+  <button class="pri" id="shK" style="display:none"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg> Crear enlace</button><button class="pri" id="shS">Enviar…</button><button class="pri" id="shD">Descargar archivo</button><button class="sec" id="shX">Cerrar</button>
+</div></div>
+<audio id="au" preload="auto"></audio>
+<script>
+const IC={prev:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 5v14'/><path d='M18 5l-9 7 9 7z' fill='currentColor'/></svg>",next:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M18 5v14'/><path d='M6 5l9 7-9 7z' fill='currentColor'/></svg>",play:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M7 4.5v15l12.5-7.5z' fill='currentColor'/></svg>",pause:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><rect x='6' y='5' width='4' height='14' rx='1' fill='currentColor'/><rect x='14' y='5' width='4' height='14' rx='1' fill='currentColor'/></svg>",back:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 12a8.5 8.5 0 1 0 2.5-6'/><path d='M3.5 4v4.5H8'/><text x='12.5' y='15.2' font-size='7.5' text-anchor='middle' fill='currentColor' stroke='none' font-family='system-ui,sans-serif' font-weight='700'>10</text></svg>",fwd:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M20.5 12a8.5 8.5 0 1 1-2.5-6'/><path d='M20.5 4v4.5H16'/><text x='11.5' y='15.2' font-size='7.5' text-anchor='middle' fill='currentColor' stroke='none' font-family='system-ui,sans-serif' font-weight='700'>10</text></svg>",vol:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 9h4l5-4v14l-5-4H4z' fill='currentColor'/><path d='M16 9a4 4 0 0 1 0 6'/><path d='M18.5 6.5a7.5 7.5 0 0 1 0 11'/></svg>",user:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg>",upload:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 16V4'/><path d='M7 9l5-5 5 5'/><path d='M4 16v4h16v-4'/></svg>",import:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 4v12'/><path d='M7 11l5 5 5-5'/><path d='M4 20h16'/></svg>",share:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='18' cy='5' r='2.5'/><circle cx='6' cy='12' r='2.5'/><circle cx='18' cy='19' r='2.5'/><path d='M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6'/></svg>",globe:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M3 12h18'/><path d='M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z'/></svg>",folder:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/></svg>",people:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8' r='3.5'/><path d='M2.5 20a6.5 6.5 0 0 1 13 0'/><path d='M16 4.5a3.5 3.5 0 0 1 0 7'/><path d='M18 14a6.5 6.5 0 0 1 3.5 6'/></svg>",link:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1'/><path d='M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/></svg>",trash:"<svg class='ic' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 7h16'/><path d='M9 7V4h6v3'/><path d='M6 7l1 13h10l1-13'/></svg>"};
+const $=id=>document.getElementById(id),au=$("au");
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dec=s=>{const t=document.createElement("textarea");t.innerHTML=s;return t.value};
+let songs=[],queue=[],cur=-1,deb,sId=0,gId=0,jc=0;
+const APP="kemusicya";
+const ph="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='#7c3aed'/><text x='50' y='64' font-size='48' text-anchor='middle' fill='white'>♪</text></svg>");
+const uid=s=>s.kind+s.id;
+const infoDef=()=>$("info").textContent="Busca cualquier canción o artista. Las marcadas «Completa» suenan enteras; las de «30 s» son vistas previas de música comercial.";
+
+/* ---------- Audius: canciones completas, gratis y sin clave ---------- */
+async function audius(term,limit){
+  const r=await fetch("https://api.audius.co/v1/tracks/search?limit="+limit+"&app_name="+APP+"&query="+encodeURIComponent(term));
+  if(!r.ok)throw new Error("audius");
+  const j=await r.json();
+  return (j.data||[]).filter(t=>t.is_streamable!==false&&!t.stream_conditions).map(t=>({
+    kind:"au",id:t.id,title:t.title,artist:(t.user&&t.user.name)||"",album:"",
+    thumb:(t.artwork&&(t.artwork["480x480"]||t.artwork["150x150"]))||ph,
+    src:"https://api.audius.co/v1/tracks/"+t.id+"/stream?app_name="+APP,
+    link:"https://www.youtube.com/results?search_query="+encodeURIComponent(t.title+" "+((t.user&&t.user.name)||""))}));
+}
+/* ---------- iTunes: vistas previas de 30 s de música comercial ---------- */
+function jsonp(url,ms=9000){return new Promise((res,rej)=>{
+  const cb="__it"+(++jc),sc=document.createElement("script");
+  const done=()=>{clearTimeout(t);delete window[cb];sc.remove()};
+  const t=setTimeout(()=>{done();rej(new Error("timeout"))},ms);
+  window[cb]=d=>{done();res(d)};sc.onerror=()=>{done();rej(new Error("blocked"))};
+  sc.src=url+"&callback="+cb;document.head.appendChild(sc)})}
+async function itunes(term,limit){
+  const u="https://itunes.apple.com/search?media=music&entity=song&limit="+limit+"&term="+encodeURIComponent(term);
+  let j;try{j=await jsonp(u)}catch(e){j=await (await fetch(u)).json()}
+  const seen=new Set();
+  return (j.results||[]).filter(x=>x.previewUrl&&!seen.has(x.trackId)&&seen.add(x.trackId))
+    .map(x=>({kind:"it",id:String(x.trackId),title:x.trackName,artist:x.artistName,album:x.collectionName||"",thumb:x.artworkUrl100,src:x.previewUrl,
+      link:"https://www.youtube.com/results?search_query="+encodeURIComponent(x.trackName+" "+x.artistName)}));
+}
+const ok=p=>p.status==="fulfilled"?p.value:[];
+/* ---------- búsqueda ---------- */
+async function search(term){
+  term=term.trim();$("sug").style.display="none";gId++;
+  if(tab!=="web"){showLib(term);return}
+  if(!term){sId++;songs=[];render();infoDef();return}
+  const id=++sId;$("info").textContent="Buscando…";
+  const [a,b]=await Promise.allSettled([audius(term,30),itunes(term,25)]);
+  if(id!==sId)return;
+  if(a.status==="rejected"&&b.status==="rejected"){
+    $("info").innerHTML="No se pudo cargar la música. Revisa tu conexión. <a href='#' id='retry' style='color:var(--acc)'>Reintentar</a>";
+    $("retry").onclick=ev=>{ev.preventDefault();search(term)};return;
+  }
+  songs=[...libMatch(term),...ok(a),...ok(b)];render();
+  $("info").textContent=songs.length?songs.length+" resultados para «"+term+"» ("+ok(a).length+" completas, "+ok(b).length+" de 30 s)":"Sin resultados para «"+term+"». Prueba con otro nombre.";
+}
+async function suggest(term){
+  if(term.trim().length<2){$("sug").style.display="none";return}
+  const id=++gId;
+  const [a,b]=await Promise.allSettled([audius(term,4),itunes(term,5)]);
+  if(id!==gId)return;
+  const seen=new Set(),out=[];
+  [...ok(b),...ok(a)].forEach(x=>{const k=x.title+" — "+x.artist;if(!seen.has(k)){seen.add(k);out.push(k)}});
+  $("sug").innerHTML=out.slice(0,6).map(t=>"<div>"+esc(t)+"</div>").join("");
+  $("sug").style.display=out.length?"block":"none";
+}
+$("q").oninput=e=>{clearTimeout(deb);deb=setTimeout(()=>suggest(e.target.value),300)};
+$("q").onkeydown=e=>{if(e.key==="Enter"){clearTimeout(deb);search($("q").value);e.target.blur()}};
+$("go").onclick=()=>{clearTimeout(deb);search($("q").value)};
+$("sug").onclick=e=>{if(e.target.tagName==="DIV"){$("q").value=e.target.textContent.split(" — ")[0];search($("q").value)}};
+document.addEventListener("click",e=>{if(!e.target.closest(".qw"))$("sug").style.display="none"});
+function render(){
+  const c=queue[cur],cid=c&&uid(c);
+  $("list").innerHTML=songs.length?songs.map((s,i)=>`<div class="row${uid(s)===cid?" cur":""}" data-i="${i}"><img src="${esc(s.thumb)}" alt=""><div class="t"><b>${esc(s.title)}</b><small>${esc(s.artist)}${s.album?" · "+esc(s.album):""}</small></div><span class="yt" style="${s.kind!=="it"?"color:var(--acc);border-color:var(--acc)":""}">${s.kind==="au"?"Completa":(s.kind==="me"||s.kind==="cl")?"Mi música":s.kind==="cs"?"Compartida":"30 s"}</span>${s.kind==="cs"&&!offSet.has(s.id)?`<button class="yt dl" data-dl="${s.id}" title="Guardar sin conexión" aria-label="Guardar sin conexión"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></button>`:""}${(s.kind==="me"||s.kind==="cl")?(s.kind==="cl"&&!s.off?`<button class="yt dl" data-dl="${s.id}" title="Guardar sin conexión" aria-label="Guardar sin conexión"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></button>`:"")+`<button class="yt del" data-k="${s.kind}" data-id="${s.id}" title="Eliminar">${IC.trash}</button>`:`<a class="yt" target="_blank" rel="noopener" href="${esc(s.link)}">YouTube ↗</a>`}</div>`).join(""):'<div class="empty">🎧</div>';
+}
+$("list").onclick=e=>{const dl=e.target.closest(".dl");if(dl){saveOffline(dl.dataset.dl);return}const d=e.target.closest(".del");if(d){delSong(d.dataset.k,d.dataset.k==="me"?+d.dataset.id:d.dataset.id);return}if(e.target.closest("a"))return;const r=e.target.closest(".row");if(r){queue=songs.slice();play(+r.dataset.i)}};
+/* ---------- reproducción ---------- */
+function play(i){
+  if(i<0||i>=queue.length)return;
+  cur=i;const s=queue[i];
+  $("cur").textContent="0:00";$("tot").textContent="0:00";$("seek").value=0;
+  $("now").innerHTML=`<img src="${esc(s.thumb)}" alt=""><div><b>${esc(s.title)}</b><small>${esc(s.artist)}</small></div>`;
+  render();startSrc(s);
+  if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:s.artist,artwork:[{src:s.thumb}]});
+}
+let shuf=false;
+const go=d=>{
+  if(!queue.length)return;
+  if(shuf&&queue.length>1){let k;do{k=Math.floor(Math.random()*queue.length)}while(k===cur);return play(k)}
+  play((cur+d+queue.length)%queue.length);
+};
+$("shf").onclick=()=>{shuf=!shuf;$("shf").classList.toggle("on",shuf);$("shf").setAttribute("aria-pressed",String(shuf))};
+const seekTo=t=>{if(cur>=0&&au.duration)au.currentTime=Math.max(0,Math.min(au.duration-0.3,t))};
+$("pp").onclick=()=>{if(cur<0){queue=songs.slice();return play(0)}au.paused?au.play():au.pause()};
+$("next").onclick=()=>go(1);
+$("prev").onclick=()=>{au.currentTime>3?au.currentTime=0:go(-1)};
+$("fwd").onclick=()=>seekTo(au.currentTime+10);
+$("back").onclick=()=>seekTo(au.currentTime-10);
+au.onplay=()=>$("pp").innerHTML=IC.pause;au.onpause=()=>$("pp").innerHTML=IC.play;
+au.onended=()=>go(1);
+au.onloadedmetadata=()=>$("tot").textContent=fmt(au.duration);
+au.onerror=()=>{if(au.getAttribute("src")){$("info").textContent="No se pudo reproducir esta canción. Pasando a la siguiente…";setTimeout(()=>go(1),1200)}};
+let drag=false;
+au.ontimeupdate=()=>{if(!drag&&au.duration){$("seek").value=au.currentTime/au.duration*1000;$("cur").textContent=fmt(au.currentTime)}};
+$("seek").oninput=e=>{drag=true;if(au.duration)$("cur").textContent=fmt(e.target.value/1000*au.duration)};
+$("seek").onchange=e=>{drag=false;if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+$("vol").oninput=e=>au.volume=e.target.value/100;au.volume=.8;
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"&&e.target.type!=="range")return;
+  if(e.code==="Space"){e.preventDefault();$("pp").click()}
+  if(e.code==="ArrowRight")$("fwd").click();if(e.code==="ArrowLeft")$("back").click();
+});
+if("mediaSession" in navigator){const m=navigator.mediaSession;m.setActionHandler("nexttrack",()=>go(1));m.setActionHandler("previoustrack",()=>go(-1))}
+/* ---------- Mi biblioteca (MP3 subidos, guardados en este navegador) ---------- */
+let tab="web",lib=[],sharedView=null;
+const norm=r=>({kind:"me",id:r.id,title:r.title,artist:r.artist,album:r.shared?"📁 "+r.shared:"",shared:r.shared||"",thumb:r.cover?URL.createObjectURL(r.cover):ph,src:URL.createObjectURL(r.audio),link:""});
+function idb(){return new Promise((res,rej)=>{const q=indexedDB.open("tunetube",1);q.onupgradeneeded=()=>q.result.createObjectStore("songs",{keyPath:"id",autoIncrement:true});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function tx(mode,fn){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction("songs",mode),r=fn(t.objectStore("songs"));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const fileUrl=id=>AW_ENDPOINT+"/storage/buckets/"+AW_BUCKET+"/files/"+id+"/view?project="+AW_PROJECT;
+const parseName=n=>{try{return JSON.parse(n.slice(0,n.lastIndexOf("}")+1))}catch(e){return null}};
+let jwt=null,jwtAt=0;const blobs={};
+async function authUrl(id){
+  if(blobs[id])return blobs[id];
+  if(!jwt||Date.now()-jwtAt>600000){jwt=(await account.createJWT()).jwt;jwtAt=Date.now()}
+  const r=await fetch(fileUrl(id),{headers:{"X-Appwrite-Project":AW_PROJECT,"X-Appwrite-JWT":jwt}});
+  if(!r.ok)throw new Error("fetch");
+  return blobs[id]=URL.createObjectURL(await r.blob());
+}
+let offSet=new Set();
+async function loadLib(){
+  let all=[];try{all=(await tx("readonly",st=>st.getAll()))||[]}catch(e){}
+  const recOf=id=>all.find(r=>r.offlineOf===id);
+  offSet=new Set(all.filter(x=>x.offlineOf).map(x=>x.offlineOf));
+  let cl=[];
+  if(aw&&user&&navigator.onLine){
+    try{
+      const r=await storage.listFiles({bucketId:AW_BUCKET,queries:[Appwrite.Query.orderDesc("$createdAt"),Appwrite.Query.limit(100)]});
+      (r.files||[]).forEach(f=>{const m=parseName(f.name);
+        if(m&&m.k==="a"&&m.o===user.$id)cl.push({kind:"cl",id:f.$id,title:m.t,artist:m.a,cid:m.c||"",thumb:ph,src:"",link:""})});
+      localStorage.setItem("kemusic_cl",JSON.stringify(cl.map(x=>({id:x.id,title:x.title,artist:x.artist,cid:x.cid}))));
+    }catch(e){}
+  }else if(!navigator.onLine){
+    try{cl=JSON.parse(localStorage.getItem("kemusic_cl")||"[]").map(x=>({kind:"cl",id:x.id,title:x.title,artist:x.artist,cid:x.cid,thumb:ph,src:"",link:""}))}catch(e){}
+  }
+  cl.forEach(x=>{const rec=recOf(x.id);x.off=!!rec;x.album=x.off?"✓ Guardada sin conexión":"☁️ En la nube";
+    if(x.off&&rec.cover)x.thumb=URL.createObjectURL(rec.cover)});
+  if(!navigator.onLine)cl=cl.filter(x=>x.off);
+  const local=all.filter(x=>!x.offlineOf).sort((a,b)=>b.added-a.added).map(norm);
+  lib=[...cl,...local];
+  cl.filter(x=>x.cid&&!x.off).forEach(async x=>{try{x.thumb=await authUrl(x.cid);render()}catch(e){}});
+}
+const libMatch=(t,sc)=>{t=t.toLowerCase();return lib.filter(x=>(!sc||(sc==="sh"?x.shared:!x.shared))&&(!t||(x.title+" "+x.artist).toLowerCase().includes(t)))};
+function showLib(term){
+  const sc=tab==="sh"?"sh":"own";songs=libMatch(term||"",sc);
+  if(sc==="sh"&&sharedView){const t=(term||"").toLowerCase();songs=[...sharedView.songs.filter(x=>!t||(x.title+" "+x.artist).toLowerCase().includes(t)),...songs]}
+  render();
+  const tot=lib.filter(x=>sc==="sh"?x.shared:!x.shared).length+(sc==="sh"&&sharedView?sharedView.songs.length:0);
+  $("info").textContent=tot?(songs.length+" de "+tot+" canciones"+(sc==="sh"?" compartidas contigo":" en tu biblioteca")):(sc==="sh"?"Aún no tienes carpetas compartidas. Toca «📥 Importar carpeta» y elige el archivo que te enviaron.":"Aún no has subido canciones. Toca «＋ Subir MP3» para agregar la primera.");
+}
+function setTab(t){
+  tab=t;[["tWeb","web"],["tLib","lib"],["tSh","sh"]].forEach(([i,k])=>$(i).classList.toggle("on",t===k));
+  $("bar2").style.display=t==="web"?"none":"flex";
+  $("q").placeholder=t==="web"?"Busca cualquier canción, artista o álbum…":t==="lib"?"Buscar en tu biblioteca…":"Buscar en canciones compartidas…";
+  if(t==="web"){songs=[];render();infoDef();if($("q").value.trim())search($("q").value)}else showLib($("q").value.trim());
+}
+$("tWeb").onclick=()=>setTab("web");$("tLib").onclick=()=>setTab("lib");$("tSh").onclick=()=>setTab("sh");
+async function startSrc(s){
+  let src=s.src;
+  if((s.kind==="cl"&&s.off)||s.kind==="cs"){
+    const rec=((await tx("readonly",st=>st.getAll()))||[]).find(r=>r.offlineOf===s.id);
+    if(rec){au.src=URL.createObjectURL(rec.audio);au.play().catch(()=>{});return}
+  }
+  if(s.kind==="cl"){
+    au.pause();$("info").textContent="Cargando canción…";
+    try{src=await authUrl(s.id)}catch(e){$("info").textContent="No se pudo cargar la canción. Revisa tu conexión o vuelve a iniciar sesión.";return}
+    if(queue[cur]!==s)return;$("info").textContent="";
+  }
+  au.src=src;au.play().catch(()=>{});
+}
+async function delSong(k,id){
+  if(!confirm("¿Eliminar esta canción de tu biblioteca?"))return;
+  if(k==="cl"){const it=lib.find(x=>x.kind==="cl"&&x.id===id);
+    try{for(const r of ((await tx("readonly",st=>st.getAll()))||[]).filter(r=>r.offlineOf===id))await tx("readwrite",st=>st.delete(r.id))}catch(e){}
+    try{await storage.deleteFile({bucketId:AW_BUCKET,fileId:id});if(it&&it.cid)await storage.deleteFile({bucketId:AW_BUCKET,fileId:it.cid})}catch(e){}}
+  else{try{await tx("readwrite",st=>st.delete(id))}catch(e){}}
+  const c=queue[cur];if(c&&c.kind===k&&c.id===id){au.pause();au.removeAttribute("src");cur=-1;queue=[];$("now").innerHTML='<span style="color:var(--mut)">Nada reproduciéndose</span>';$("pp").innerHTML=IC.play}
+  await loadLib();tab!=="web"?showLib($("q").value.trim()):render();
+}
+async function saveOffline(id){
+  const it=[...songs,...lib].find(x=>x.id===id&&(x.kind==="cl"||x.kind==="cs"));if(!it)return;
+  if(!navigator.onLine){$("info").textContent="Necesitas internet para guardar esta canción. Después funcionará sin conexión.";return}
+  $("info").textContent="Guardando «"+it.title+"» en este dispositivo…";
+  try{
+    const audio=await (await fetch(it.kind==="cs"?it.src:await authUrl(id))).blob();
+    let cover=null;
+    try{
+      if(it.kind==="cl"&&it.cid)cover=await (await fetch(await authUrl(it.cid))).blob();
+      else if(it.kind==="cs"&&it.thumb&&it.thumb!==ph)cover=await (await fetch(it.thumb)).blob();
+    }catch(e){}
+    await tx("readwrite",st=>st.add({title:it.title,artist:it.artist,audio,cover,added:Date.now(),offlineOf:id}));
+    await loadLib();render();
+    $("info").textContent="«"+it.title+"» ya se puede escuchar sin conexión.";
+  }catch(e){$("info").textContent="No se pudo guardar la canción. Intenta de nuevo con internet."}
+}
+window.addEventListener("offline",()=>{$("info").textContent="Sin conexión: escuchas las canciones guardadas en este dispositivo."});
+window.addEventListener("online",()=>{$("info").textContent="Conexión restablecida."});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+const san=t=>String(t).replace(/[\r\n]+/g," ").slice(0,70);
+function upErr(e){
+  const c=e&&e.code,m=String((e&&e.message)||"").toLowerCase();
+  if(e&&e.message==="size")return"El archivo pesa más de 50 MB (límite gratis de la nube). Recórtalo con el editor ✂ y vuelve a intentar.";
+  if(c===401||m.includes("missing scope")||m.includes("unauthorized"))return"Tu sesión venció o no está confirmada. Cierra sesión en «👤 Cuenta», vuelve a entrar y confirma tu correo.";
+  if(c===403||m.includes("not authorized")||m.includes("permission"))return"Appwrite no te deja subir archivos. En Storage → music → Settings, agrega el permiso Create para el rol Users y activa File security.";
+  if(c===404||m.includes("bucket"))return"No se encontró el bucket. Revisa que AW_BUCKET sea exactamente el Bucket ID (en el sitio la línea const AW_ENDPOINT).";
+  if(c===413||m.includes("size"))return"El archivo es demasiado grande para el bucket. Sube un archivo más pequeño o recórtalo.";
+  if(c===400&&(m.includes("type")||m.includes("extension")))return"Appwrite no acepta este tipo de archivo. En Storage → music → Settings, revisa las extensiones permitidas (deben incluir mp3, jpg o png).";
+  if(c===0||m.includes("failed to fetch")||m.includes("network"))return"No hay conexión con Appwrite. Revisa tu internet y que AW_ENDPOINT sea https://fra.cloud.appwrite.io/v1.";
+  return"No se pudo guardar. Detalle de Appwrite: "+((e&&e.message)||"desconocido")+(c?" (código "+c+")":"");
+}
+async function cloudAdd(t,a,ab,cv,f){
+  if(ab.size>50*1024*1024)throw new Error("size");
+  const P=Appwrite.Permission,R=Appwrite.Role,me=R.user(user.$id),perms=[P.read(me),P.update(me),P.delete(me)];
+  const ex=n=>(n.split(".").pop()||"x").replace(/[^a-z0-9]/gi,"").slice(0,5)||"x";
+  let cid="";
+  if(cv){const cf=new File([cv],JSON.stringify({k:"c",o:user.$id})+"."+ex(cv.name),{type:cv.type||"image/jpeg"});
+    cid=(await storage.createFile({bucketId:AW_BUCKET,fileId:Appwrite.ID.unique(),file:cf,permissions:perms})).$id}
+  const e=ab===f?ex(f.name):(ab.type==="audio/wav"?"wav":"mp3");
+  const af=new File([ab],JSON.stringify({k:"a",t:san(t),a:san(a),c:cid,o:user.$id})+"."+e,{type:ab.type||"audio/mpeg"});
+  await storage.createFile({bucketId:AW_BUCKET,fileId:Appwrite.ID.unique(),file:af,permissions:perms});
+}
+/* formulario de subida */
+const clean=n=>n.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").trim();
+function openUp(){["fAu","fCv"].forEach(i=>$(i).value="");$("fT").value="";$("fA").value="";$("cvp").src=ph;$("fErr").textContent="";stopP();$("ed").style.display="none";EB=null;
+  $("upNote").textContent=(aw&&user)?"Se guardará en tu nube con la cuenta "+user.email+" (límite gratis: 50 MB por archivo). Sube únicamente música que sea tuya o que tengas permiso de usar.":"Se guarda en este navegador y solo tú la verás en este dispositivo. Inicia sesión en «👤 Cuenta» para guardarla en la nube. Sube únicamente música que sea tuya o que tengas permiso de usar.";
+  $("pan").style.display="flex"}
+$("cfg").onclick=openUp;$("fX").onclick=()=>$("pan").style.display="none";
+$("fAu").onchange=e=>{const f=e.target.files[0];if(!f)return;loadEd(f);const n=clean(f.name);
+  if(!$("fT").value&&!$("fA").value){const p=n.split(" - ");if(p.length>1){$("fA").value=p[0].trim();$("fT").value=p.slice(1).join(" - ").trim()}else $("fT").value=n}};
+function setCover(f){
+  if(!f||!f.type.startsWith("image/"))return $("fErr").textContent="Esa no es una imagen. Usa JPG, PNG o WEBP.";
+  const dt=new DataTransfer();dt.items.add(f);$("fCv").files=dt.files;
+  $("cvp").src=URL.createObjectURL(f);$("fErr").textContent="";
+}
+$("fCv").onchange=e=>{const f=e.target.files[0];if(f)setCover(f)};
+const cvz=$("cvz");
+["dragenter","dragover"].forEach(ev=>cvz.addEventListener(ev,e=>{e.preventDefault();cvz.classList.add("dz")}));
+["dragleave","drop"].forEach(ev=>cvz.addEventListener(ev,e=>{e.preventDefault();cvz.classList.remove("dz")}));
+cvz.addEventListener("drop",e=>{const f=[...(e.dataTransfer.files||[])].find(x=>x.type.startsWith("image/"));if(f)setCover(f);else $("fErr").textContent="Arrastra una imagen (JPG, PNG o WEBP)."});
+document.addEventListener("paste",e=>{
+  if($("pan").style.display!=="flex")return;
+  const items=[...(e.clipboardData?e.clipboardData.items:[])];
+  const it=items.find(x=>x.kind==="file"&&x.type.startsWith("image/"));
+  if(it){e.preventDefault();setCover(it.getAsFile())}
+});
+$("fSave").onclick=async()=>{
+  const f=$("fAu").files[0],cv=$("fCv").files[0],t=$("fT").value.trim(),a=$("fA").value.trim(),er=$("fErr");
+  if(!f)return er.textContent="Elige un archivo MP3.";
+  if(!(f.type.startsWith("audio")||/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name)))return er.textContent="El archivo debe ser de audio (MP3).";
+  if(!t)return er.textContent="Escribe el nombre de la canción.";
+  if(!a)return er.textContent="Escribe el nombre del artista.";
+  if(cv&&!cv.type.startsWith("image"))return er.textContent="La portada debe ser una imagen.";
+  er.textContent="Guardando…";
+  try{
+    let ab=f;
+    if(EB&&isEdited()){er.textContent="Procesando audio…";const p=process();ab=wav(p)}
+    if(aw&&user){er.textContent="Subiendo a tu nube…";await cloudAdd(t,a,ab,cv,f)}else await tx("readwrite",st=>st.add({title:t,artist:a,audio:ab,cover:cv||null,added:Date.now()}));
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+    await loadLib();$("pan").style.display="none";setTab("lib");
+    $("info").textContent="¡Listo! «"+t+"» ya está en tu biblioteca.";
+  }catch(e){er.textContent=upErr(e)}
+};
+/* ---------- editor de audio: recortar, volumen, fundidos ---------- */
+let EB=null,eSt=0,eEn=0,PK=[],pCtx=null,pSrc=null;
+const ft=t=>fmt(t)+"."+Math.floor((t%1)*10);
+async function loadEd(f){
+  $("ed").style.display="none";EB=null;PK=[];stopP();
+  try{const ac=new (window.AudioContext||window.webkitAudioContext)();EB=await ac.decodeAudioData(await f.arrayBuffer());ac.close()}catch(e){EB=null;return}
+  eSt=0;eEn=EB.duration;const m=EB.duration.toFixed(1);
+  $("eS").max=m;$("eE").max=m;$("eS").value=0;$("eE").value=m;$("eG").value=100;$("eFi").checked=false;$("eFo").checked=false;
+  $("ed").style.display="block";updEd();
+}
+function updEd(){
+  if(!EB)return;
+  $("eSl").textContent=ft(eSt);$("eEl").textContent=ft(eEn);$("eDl").textContent=ft(eEn-eSt);$("eGl").textContent=$("eG").value;
+  const c=$("wf"),x=c.getContext("2d"),W=c.width,H=c.height;
+  if(!PK.length){const d=EB.getChannelData(0),st=Math.max(1,Math.floor(d.length/W));for(let i=0;i<W;i++){let m=0;for(let j=0;j<st;j+=Math.max(1,st>>5))m=Math.max(m,Math.abs(d[i*st+j]||0));PK.push(m)}}
+  x.clearRect(0,0,W,H);x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#7c3aed";
+  PK.forEach((m,i)=>{const h=Math.max(1,m*H*0.9);x.fillRect(i,(H-h)/2,1,h)});
+  const a=eSt/EB.duration*W,b=eEn/EB.duration*W;x.fillStyle="rgba(0,0,0,.6)";x.fillRect(0,0,a,H);x.fillRect(b,0,W-b,H);
+}
+$("eS").oninput=e=>{eSt=+e.target.value;if(eSt>eEn-0.5){eSt=Math.max(0,eEn-0.5);e.target.value=eSt}stopP();updEd()};
+$("eE").oninput=e=>{eEn=+e.target.value;if(eEn<eSt+0.5){eEn=Math.min(EB.duration,eSt+0.5);e.target.value=eEn}stopP();updEd()};
+$("eG").oninput=()=>{stopP();updEd()};
+const isEdited=()=>eSt>0.05||eEn<EB.duration-0.05||$("eFi").checked||$("eFo").checked||$("eG").value!=="100";
+function process(){
+  const sr=EB.sampleRate,a=Math.floor(eSt*sr),n=Math.floor(eEn*sr)-a,g=$("eG").value/100;
+  const fi=$("eFi").checked?Math.min(2*sr,n/2):0,fo=$("eFo").checked?Math.min(2*sr,n/2):0,ch=[];
+  for(let c=0;c<Math.min(2,EB.numberOfChannels);c++){
+    const src=EB.getChannelData(c),o=new Float32Array(n);
+    for(let i=0;i<n;i++){let v=src[a+i]*g;if(i<fi)v*=i/fi;if(i>n-fo)v*=(n-i)/fo;o[i]=Math.max(-1,Math.min(1,v))}
+    ch.push(o);
+  }
+  return{ch,sr,n};
+}
+function stopP(){try{pSrc&&pSrc.stop()}catch(e){}pSrc=null;$("eP").textContent="▶ Probar"}
+$("eP").onclick=()=>{
+  if(pSrc){stopP();return}
+  if(!EB)return;au.pause();const p=process();pCtx=pCtx||new (window.AudioContext||window.webkitAudioContext)();pCtx.resume();
+  const buf=pCtx.createBuffer(p.ch.length,p.n,p.sr);p.ch.forEach((d,i)=>buf.copyToChannel(d,i));
+  const me=pCtx.createBufferSource();pSrc=me;me.buffer=buf;me.connect(pCtx.destination);
+  me.onended=()=>{if(pSrc===me){pSrc=null;$("eP").textContent="▶ Probar"}};me.start();$("eP").textContent="⏹ Detener";
+};
+function wav(p){
+  const nc=p.ch.length,n=p.n,buf=new ArrayBuffer(44+n*nc*2),v=new DataView(buf);
+  const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*nc*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,nc,true);
+  v.setUint32(24,p.sr,true);v.setUint32(28,p.sr*nc*2,true);v.setUint16(32,nc*2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*nc*2,true);
+  let o=44;for(let i=0;i<n;i++)for(let c=0;c<nc;c++){v.setInt16(o,p.ch[c][i]*32767,true);o+=2}
+  return new Blob([buf],{type:"audio/wav"});
+}
+/* ---------- compartir carpeta (archivo .kemusicya, sin servidor) ---------- */
+async function exportFolder(name,ids){
+  const recs=[];for(const it of ids){if(it.kind==="me"){const r=await tx("readonly",st=>st.get(it.id));if(r)recs.push(r)}else{try{const audio=await (await fetch(await authUrl(it.id))).blob();const cover=it.cid?await (await fetch(await authUrl(it.cid))).blob():null;recs.push({title:it.title,artist:it.artist,audio,cover})}catch(e){}}}
+  const meta=recs.map(r=>({title:r.title,artist:r.artist,aT:r.audio.type||"audio/mpeg",aS:r.audio.size,cT:r.cover?r.cover.type:"",cS:r.cover?r.cover.size:0}));
+  const head=new TextEncoder().encode(JSON.stringify({v:1,name,songs:meta})),len=new Uint8Array(4);
+  new DataView(len.buffer).setUint32(0,head.length);
+  const parts=[new TextEncoder().encode("TTUBE1"),len,head];
+  recs.forEach(r=>{parts.push(r.audio);if(r.cover)parts.push(r.cover)});
+  return new Blob(parts,{type:"application/octet-stream"});
+}
+async function importFolder(file){
+  const buf=await file.arrayBuffer(),u8=new Uint8Array(buf);
+  if(new TextDecoder().decode(u8.slice(0,6))!=="TTUBE1")throw new Error("formato");
+  const hl=new DataView(buf).getUint32(6),h=JSON.parse(new TextDecoder().decode(u8.slice(10,10+hl)));
+  let o=10+hl;
+  for(const m of h.songs){
+    const audio=new Blob([buf.slice(o,o+m.aS)],{type:m.aT});o+=m.aS;
+    let cover=null;if(m.cS){cover=new Blob([buf.slice(o,o+m.cS)],{type:m.cT});o+=m.cS}
+    await tx("readwrite",st=>st.add({title:m.title,artist:m.artist,audio,cover,added:Date.now(),shared:h.name||"Carpeta compartida"}));
+  }
+  return h;
+}
+let shItems=[];
+const b64e=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+const shareUrl=t=>location.origin+location.pathname+"#s="+t;
+async function copyLink(t){const u=shareUrl(t);try{await navigator.clipboard.writeText(u);$("shE").textContent="Enlace copiado. Cualquiera que lo tenga puede escuchar esas canciones hasta que lo elimines."}catch(e){prompt("Copia el enlace:",u)}}
+async function readShares(){const p=await account.getPrefs();let a=[];try{a=JSON.parse(p.shares||"[]")}catch(e){}return{p,a}}
+const writeShares=(p,a)=>account.updatePrefs({prefs:{...p,shares:JSON.stringify(a)}});
+const idsOf=tok=>{try{return b64d(tok).s.flatMap(x=>[x[2],x[3]].filter(Boolean))}catch(e){return[]}};
+async function setPublic(ids,pub){
+  const P=Appwrite.Permission,R=Appwrite.Role,me=R.user(user.$id),own=[P.read(me),P.update(me),P.delete(me)];
+  for(const id of ids)await storage.updateFile({bucketId:AW_BUCKET,fileId:id,permissions:pub?[...own,P.read(R.any())]:own});
+}
+async function listShares(){
+  const box=$("shLk");box.innerHTML="";if(!(aw&&user))return;
+  try{const {a}=await readShares();
+    a.forEach(r=>{const d=document.createElement("div");d.className="chk";const sp=document.createElement("span");sp.style.flex="1";sp.textContent=r.n;
+      const c=document.createElement("button"),x=document.createElement("button");c.textContent="Copiar";x.textContent="Eliminar";x.className="sec";
+      c.style.cssText=x.style.cssText="padding:8px 12px;margin:0 0 0 6px";
+      c.onclick=()=>copyLink(r.u);
+      x.onclick=async()=>{try{const {p,a:all}=await readShares(),rest=all.filter(s=>s.i!==r.i),keep=new Set(rest.flatMap(s=>idsOf(s.u)));
+        await setPublic(idsOf(r.u).filter(i=>!keep.has(i)),false);await writeShares(p,rest);$("shE").textContent="Enlace eliminado: ya no funciona."}catch(e){$("shE").textContent="No se pudo eliminar el enlace."}listShares()};
+      d.append(sp,c,x);box.appendChild(d)})}catch(e){}
+}
+$("bShare").onclick=()=>{
+  shItems=lib.filter(x=>!x.shared);
+  if(!shItems.length){$("info").textContent="Primero sube canciones a tu biblioteca para poder compartirlas.";return}
+  $("shL").innerHTML=shItems.map((x,i)=>`<label class="chk"><input type="checkbox" value="${i}" checked><span>${esc(x.title)} <small style="color:var(--mut)">— ${esc(x.artist)} ${x.kind==="cl"?"☁️":"💻"}</small></span></label>`).join("");
+  $("shN").value="Mis creaciones";$("shE").textContent="";
+  const on=!!(aw&&user);$("shK").style.display=on?"inline-block":"none";$("shLkT").style.display=on?"block":"none";
+  $("pan2").style.display="block";listShares();
+};
+$("shX").onclick=()=>$("pan2").style.display="none";
+const picked=()=>[...$("shL").querySelectorAll("input:checked")].map(i=>shItems[+i.value]);
+async function mkShare(){
+  const items=picked(),name=$("shN").value.trim()||"Mis creaciones";
+  if(!items.length){$("shE").textContent="Elige al menos una canción.";return null}
+  $("shE").textContent="Creando archivo…";const b=await exportFolder(name,items);$("shE").textContent="";
+  return new File([b],(name.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")||"carpeta")+".kemusicya",{type:"application/octet-stream"});
+}
+$("shD").onclick=async()=>{const f=await mkShare();if(!f)return;const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000);$("shE").textContent="Archivo descargado. Envíaselo a quien quieras (WhatsApp, correo, Drive…)."};
+$("shS").onclick=async()=>{const f=await mkShare();if(!f)return;try{await navigator.share({files:[f],title:"Mi carpeta de kemusicya"})}catch(e){if(e.name!=="AbortError")$("shE").textContent="Tu dispositivo no permite enviar este archivo directo. Usa «Descargar archivo»."}};
+$("shK").onclick=async()=>{
+  const all=picked(),items=all.filter(x=>x.kind==="cl"),name=($("shN").value.trim()||"Mis creaciones").slice(0,60);
+  if(!items.length){$("shE").textContent="Elige canciones guardadas en la nube (☁️). Las 💻 solo existen en este navegador.";return}
+  $("shE").textContent="Creando enlace…";
+  try{
+    const ids=[];items.forEach(x=>{ids.push(x.id);if(x.cid)ids.push(x.cid)});
+    await setPublic(ids,true);
+    const tok=b64e({n:name,s:items.map(x=>[x.title,x.artist,x.id,x.cid])});
+    const {p,a}=await readShares();a.unshift({i:Date.now().toString(36),n:name,u:tok});await writeShares(p,a);
+    await copyLink(tok);if(all.length>items.length)$("shE").textContent+=" (Las canciones 💻 no se incluyeron.)";listShares();
+  }catch(e){$("shE").textContent="No se pudo crear el enlace. Intenta de nuevo."}
+};
+if(!navigator.share)$("shS").style.display="none";
+
+$("bImp").onclick=()=>$("fImp").click();
+$("fImp").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;$("info").textContent="Importando…";
+  try{const h=await importFolder(f);await loadLib();setTab("sh");$("info").textContent="Carpeta «"+h.name+"» importada con "+h.songs.length+" canciones."}
+  catch(err){$("info").textContent="Ese archivo no es una carpeta válida de kemusicya."}
+};
+/* ---------- cuentas y nube (Appwrite) ---------- */
+/* Pega aquí los 3 datos de tu proyecto de Appwrite (están en la guía). Son públicos por diseño. */
+const AW_ENDPOINT="https://fra.cloud.appwrite.io/v1",AW_PROJECT="6add5bb9002b898216b7",AW_BUCKET="sparkly-medovik-d44101.netlify.app";
+let aw=null,account=null,storage=null,user=null,pending=null,amode="login",busy=false,RV=null;
+const msg=(t,err)=>{$("aM").textContent=t;$("aM").style.color=err?"#d33":"var(--mut)"};
+const loadScript=u=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=u;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+function setUser(u){
+  pending=null;user=null;if(u){if(u.emailVerification)user=u;else pending=u}
+  $("acc").textContent=user?"👤 "+((user.name||user.email||"").split("@")[0]).slice(0,12):pending?"👤 Confirmar correo":"👤 Cuenta";
+  loadLib().then(()=>{if(tab!=="web")showLib($("q").value.trim());else render()});
+}
+async function initAuth(){
+  if(!AW_ENDPOINT||!AW_PROJECT||!AW_BUCKET)return;
+  try{
+    await loadScript("https://cdn.jsdelivr.net/npm/appwrite@20.0.0");
+    const c=new Appwrite.Client().setEndpoint(AW_ENDPOINT).setProject(AW_PROJECT);
+    account=new Appwrite.Account(c);storage=new Appwrite.Storage(c);aw=c;
+    let u=null;try{u=await account.get()}catch(e){}
+    setUser(u);await handleLinks();
+  }catch(e){aw=null}
+}
+async function handleLinks(){
+  const p=new URLSearchParams(location.search),m=p.get("m"),uid=p.get("userId"),sec=p.get("secret");
+  if(!m||!uid||!sec)return;
+  history.replaceState(null,"",location.pathname+location.hash);
+  if(m==="verify"){
+    try{await account.updateVerification({userId:uid,secret:sec});let u=null;try{u=await account.get()}catch(e){}setUser(u);
+      showAcc(user?"user":"login");msg(user?"¡Correo confirmado! Ya puedes subir música a tu nube.":"Correo confirmado. Ahora inicia sesión.")}
+    catch(e){showAcc("login");msg("El enlace de confirmación no es válido o ya venció. Inicia sesión para pedir uno nuevo.",true)}
+  }else if(m==="recovery"){RV={u:uid,s:sec};showAcc("newpass")}
+}
+function showAcc(m){
+  amode=m;$("pan3").style.display="block";msg("");
+  const T={login:["Iniciar sesión","Entrar"],signup:["Crear cuenta","Crear cuenta"],reset:["Recuperar contraseña","Enviar enlace"],newpass:["Nueva contraseña","Guardar contraseña"],user:["Mi cuenta",""],verify:["Confirma tu correo","Reenviar correo"]}[m];
+  $("aT").textContent=T[0];$("aGo").textContent=T[1];
+  if(!aw){["aForm","aGo","aOut","aSw","aFg","aDot","aUser"].forEach(i=>$(i).style.display="none");
+    msg("Las cuentas todavía no están activadas en este sitio. Falta conectar el servicio de cuentas (Appwrite).");return}
+  const u=m==="user"||m==="verify";
+  $("aForm").style.display=u?"none":"block";$("aUser").style.display=u?"block":"none";
+  $("aUser").textContent=m==="user"?"Sesión iniciada como "+(user&&user.email)+". Tus canciones subidas se guardan en tu nube.":m==="verify"?"Te enviamos un mensaje a "+(pending&&pending.email)+". Abre el enlace para confirmar tu correo (revisa también el spam).":"";
+  $("aGo").style.display=m==="user"?"none":"inline-block";$("aOut").style.display=u?"inline-block":"none";
+  $("aEw").style.display=m==="newpass"?"none":"block";
+  $("aPw").style.display=(m==="login"||m==="signup"||m==="newpass")?"block":"none";
+  $("aP2w").style.display=(m==="signup"||m==="newpass")?"block":"none";
+  $("aHint").style.display=(m==="signup"||m==="newpass")?"block":"none";
+  $("aP").autocomplete=m==="login"?"current-password":"new-password";
+  $("aSw").style.display=u||m==="newpass"?"none":"inline";
+  $("aSw").textContent=m==="login"?"Crear cuenta nueva":"Ya tengo cuenta";
+  $("aFg").style.display=m==="login"?"inline":"none";$("aDot").style.display=m==="login"?"inline":"none";
+}
+const friendly=e=>{const c=e&&e.code,t=(e&&e.type)||"",m=((e&&e.message)||"").toLowerCase();
+  if(c===429)return"Demasiados intentos. Espera unos minutos e inténtalo de nuevo.";
+  if(t==="user_invalid_credentials"||c===401)return"Correo o contraseña incorrectos.";
+  if(m.includes("password"))return"Esa contraseña no es válida o es demasiado débil. Prueba con una más larga.";
+  if(m.includes("fetch")||m.includes("network")||m.includes("cors"))return"No se pudo conectar con el servicio de cuentas. Revisa que la dirección de tu sitio esté agregada como plataforma Web en Appwrite.";
+  return"No se pudo completar la acción. Inténtalo de nuevo."};
+$("acc").onclick=()=>showAcc(user?"user":pending?"verify":"login");
+$("aX").onclick=()=>$("pan3").style.display="none";
+$("aSw").onclick=e=>{e.preventDefault();showAcc(amode==="login"?"signup":"login")};
+$("aFg").onclick=e=>{e.preventDefault();showAcc("reset")};
+$("aOut").onclick=async()=>{try{await account.deleteSession({sessionId:"current"})}catch(e){}setUser(null);$("pan3").style.display="none"};
+["aE","aP","aP2"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")$("aGo").click()}));
+$("aGo").onclick=async()=>{
+  if(busy||!aw)return;
+  const email=$("aE").value.trim().toLowerCase(),pw=$("aP").value,pw2=$("aP2").value,bad=t=>msg(t,true);
+  if((amode==="login"||amode==="signup"||amode==="reset")&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return bad("Escribe un correo válido.");
+  if(amode==="login"&&!pw)return bad("Escribe tu contraseña.");
+  if(amode==="signup"||amode==="newpass"){
+    if(pw.length<10||!/[A-Za-z]/.test(pw)||!/\d/.test(pw))return bad("La contraseña debe tener al menos 10 caracteres, con letras y números.");
+    if(pw!==pw2)return bad("Las contraseñas no coinciden.");
+  }
+  if(amode==="newpass"&&!RV)return bad("El enlace de recuperación venció. Pide uno nuevo.");
+  busy=true;$("aGo").disabled=true;msg("Procesando…");
+  const back=location.origin+location.pathname,drop=async()=>{try{await account.deleteSession({sessionId:"current"})}catch(e){}};
+  try{
+    if(amode==="signup"){
+      let created=true;
+      try{await account.create({userId:Appwrite.ID.unique(),email,password:pw})}catch(e){if(e&&e.code===409)created=false;else throw e}
+      if(created){await drop();await account.createEmailPasswordSession({email,password:pw});await account.createVerification({url:back+"?m=verify"});setUser(await account.get())}
+      msg("Listo. Si el correo es válido, te enviamos un mensaje para confirmar tu cuenta. Revisa también el spam.");
+    }else if(amode==="login"){
+      await drop();await account.createEmailPasswordSession({email,password:pw});setUser(await account.get());
+      if(user)$("pan3").style.display="none";else showAcc("verify");
+    }else if(amode==="verify"){
+      await account.createVerification({url:back+"?m=verify"});msg("Te enviamos otro correo.");
+    }else if(amode==="reset"){
+      try{await account.createRecovery({email,url:back+"?m=recovery"})}catch(e){if(e&&e.code===429)throw e}
+      msg("Si el correo existe, recibirás un enlace para crear una nueva contraseña.");
+    }else if(amode==="newpass"){
+      await account.updateRecovery({userId:RV.u,secret:RV.s,password:pw});RV=null;
+      msg("Contraseña actualizada. Ya puedes iniciar sesión.");setTimeout(()=>showAcc("login"),1500);
+    }
+  }catch(e){bad(friendly(e))}
+  $("aP").value="";$("aP2").value="";
+  setTimeout(()=>{busy=false;$("aGo").disabled=false},2500);
+};
+function openShareHash(){
+  const m=location.hash.match(/^#s=([A-Za-z0-9_-]{8,8000})$/);if(!m)return;
+  try{
+    if(!AW_ENDPOINT||!AW_PROJECT||!AW_BUCKET)throw new Error("cfg");
+    const d=b64d(m[1]),ok=/^[A-Za-z0-9_.-]{1,36}$/,nm=String(d.n).slice(0,100);
+    const songs=d.s.slice(0,200).filter(x=>ok.test(x[2])&&(!x[3]||ok.test(x[3]))).map(x=>({kind:"cs",id:x[2],title:String(x[0]).slice(0,200),artist:String(x[1]).slice(0,200),album:"📁 "+nm,shared:nm,thumb:x[3]?fileUrl(x[3]):ph,src:fileUrl(x[2]),link:""}));
+    if(!songs.length)throw new Error("empty");
+    sharedView={name:nm,songs};setTab("sh");$("info").textContent="Carpeta «"+nm+"» compartida contigo: "+songs.length+" canciones.";
+  }catch(e){setTab("sh");$("info").textContent="Este enlace no es válido o fue eliminado."}
+}
+/* mostrar / ocultar contraseña */
+const EYE_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.2-1"/></svg>';
+document.querySelectorAll("#pan3 input[type=password]").forEach(inp=>{
+  const w=document.createElement("div");w.className="pw";
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+  const b=document.createElement("button");b.type="button";b.className="eye";
+  b.setAttribute("aria-label","Mostrar contraseña");b.title="Mostrar contraseña";b.innerHTML=EYE_ON;
+  b.onclick=()=>{const show=inp.type==="password";inp.type=show?"text":"password";
+    b.innerHTML=show?EYE_OFF:EYE_ON;const t=show?"Ocultar contraseña":"Mostrar contraseña";b.setAttribute("aria-label",t);b.title=t};
+  w.appendChild(b);
+});
+openShareHash();window.addEventListener("hashchange",openShareHash);initAuth();
+loadLib().then(()=>{if(tab!=="web")showLib("")});
+infoDef();render();
+</script>
+</body>
+</html>
